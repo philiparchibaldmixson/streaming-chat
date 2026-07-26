@@ -1,4 +1,4 @@
-import { streamText, convertToModelMessages, type UIMessage } from 'ai';
+import { streamText, convertToCoreMessages, type UIMessage } from 'ai';
 import { AI_CONFIG } from '@/lib/ai/config';
 
 // Extend max execution duration for Vercel/Serverless routes
@@ -21,13 +21,13 @@ export async function POST(request: Request) {
       system: AI_CONFIG.systemPrompt,
       temperature: AI_CONFIG.temperature,
       maxTokens: AI_CONFIG.maxTokens,
-      messages: await convertToModelMessages(body.messages),
+      messages: await convertToCoreMessages(body.messages),
       // Propagate client disconnects to cancel model execution
       abortSignal: request.signal,
     });
 
     // Return the UI streaming protocol response
-    return result.toUIMessageStreamResponse();
+    return result.toDataStreamResponse();
   } catch (error) {
     console.error('[API/CHAT ERROR]:', error);
     return Response.json(
